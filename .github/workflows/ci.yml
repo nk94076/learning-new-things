@@ -46,6 +46,12 @@ jobs:
           DATABASE_URL: postgresql://trafficcloud:test@127.0.0.1:5432/trafficcloud
           SESSION_SECRET: ci-only-build-secret-more-than-thirty-two-characters
           APP_BASE_URL: https://botlens.cloud
+      - name: Validate Docker Compose
+        env:
+          POSTGRES_PASSWORD: test
+        run: docker compose config --quiet
+      - name: Validate preview Nginx configuration
+        run: docker run --rm -v "$PWD/ops/preview-nginx.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1.27-alpine nginx -t
       - name: Install browser
         run: npx playwright install --with-deps chromium
       - name: E2E registration and domain workflow
