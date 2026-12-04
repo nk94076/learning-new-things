@@ -18,10 +18,11 @@ export default function ModuleConsole({section,domainId,role}:Props){
  let endpoint:string|null=null;
  if(section==='Firewall'&&domainId)endpoint='/api/domains/'+domainId+'/security';
  if(section==='Observability'&&domainId)endpoint='/api/domains/'+domainId+'/analytics';
- if(section==='Analytics'&&domainId)endpoint='/api/domains/'+domainId+'/analytics';
+ if(section==='Analytics')endpoint='/api/analytics/overview';
  if(section==='Sites'&&domainId)endpoint='/api/domains/'+domainId+'/deployments';
  if(section==='Overview'&&domainId)endpoint='/api/domains/'+domainId+'/verification';
  if(section==='Team')endpoint='/api/team';
+ if(section==='Audit logs')endpoint='/api/audit-logs';
  if(section==='API keys')endpoint='/api/api-keys';
  if(section==='Review lab')endpoint='/api/review-lab';
  useEffect(()=>{setData(null);setError('');setNotice('');setSecret('');
@@ -62,6 +63,7 @@ export default function ModuleConsole({section,domainId,role}:Props){
    <button className="secondary" onClick={reload}>List keys</button>
    {data&&<pre className="modpre">{JSON.stringify(data,null,2)}</pre>}</div>}
   {section==='Profile'&&<ProfilePanel/>}
+  {section==='Audit logs'&&<div className="panel card"><h3>Workspace audit history</h3><p className="note">Owner-only change history. No financial or personal secrets are included.</p><button className="secondary" onClick={reload} disabled={busy}>Refresh events</button>{data&&<pre className="modpre">{JSON.stringify(data,null,2)}</pre>}</div>}
   {section==='Review lab'&&<div className="panel card"><h3>Offline content-consistency lab</h3><p className="note">Compare two HTML samples in a local sandbox. No advertising reviewer impersonation or access to external URLs.</p>
    <label>Original HTML<textarea rows={7} value={left} onChange={e=>setLeft(e.target.value)} placeholder="<html>Original test HTML</html>"/></label>
    <label>Comparison HTML<textarea rows={7} value={right} onChange={e=>setRight(e.target.value)} placeholder="<html>Comparison HTML</html>"/></label>
@@ -71,6 +73,6 @@ export default function ModuleConsole({section,domainId,role}:Props){
    <button className="primary" disabled={!editable||busy} onClick={()=>change('POST',{},'/api/domains/'+domainId+'/verification')}>Generate new verification token</button>
    <button className="secondary" disabled={!editable||busy} onClick={()=>change('PUT',{},'/api/domains/'+domainId+'/verification')}>Check DNS record</button><button className="secondary" disabled={busy} onClick={()=>change('GET',undefined,'/api/domains/'+domainId+'/cloudflare')}>Cloudflare zone status (read-only)</button><button className="secondary" disabled={busy} onClick={()=>change('GET',undefined,'/api/domains/'+domainId+'/dns-status')}>Check DNS records</button>
    {data&&<pre className="modpre">{JSON.stringify(data,null,2)}</pre>}</div>}
-  {!['Firewall','Analytics','Observability','Sites','Team','API keys','Review lab','Domain verification','Profile'].includes(section)&&<div className="panel placeholder"><h3>{section}</h3><p>Module requires separate verified integrations; no live functionality is claimed here.</p></div>}
+  {!['Firewall','Analytics','Observability','Sites','Team','API keys','Review lab','Domain verification','Profile','Audit logs'].includes(section)&&<div className="panel placeholder"><h3>{section}</h3><p>Module requires separate verified integrations; no live functionality is claimed here.</p></div>}
  </div>;
 }
