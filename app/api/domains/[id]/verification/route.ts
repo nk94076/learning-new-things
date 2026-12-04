@@ -5,9 +5,9 @@ import { makeToken, tokenHash, recordName, recordValue, checkDnsTxt } from '../.
 import { rejectCrossOrigin } from '../../../../../lib/request-security';
 import { fail } from '../../../../../lib/http';
 type Context = { params: Promise<{ id: string }> };
-async function lookup(id: string) {
+async function lookup(id: string, writeAccess = true) {
   const user = await currentUser(); if (!user) return null;
-  const m = await membership(user.id); if (!m || !canWrite(m.role)) return null;
+  const m = await membership(user.id); if (!m || (writeAccess && !canWrite(m.role))) return null;
   const { rows } = await db.query('SELECT id,hostname FROM domains WHERE id=$1 AND workspace_id=$2 AND archived_at IS NULL',[id,m.workspace_id]);
   return rows[0] ? { user, workspace: m.workspace_id, domain: rows[0] as {id:string;hostname:string} } : null;
 }
@@ -39,7 +39,7 @@ export async function PUT(req: Request, ctx: Context) {
 }
 export async function GET(_req: Request, ctx: Context) {
   const {id}=await ctx.params;
-  const a=await lookup(id);if(!a)return fail('Not found or forbidden',404);
+  const a=await lookup(id,false);if(!a)return fail('Not found or forbidden',404);
   const {rows}=await db.query('SELECT issued_at,verified_at,last_checked_at FROM domain_verifications WHERE domain_id=$1',[id]);
   return NextResponse.json({verification:rows[0]??null,txtRecord:recordName(a.domain.hostname)});
 }

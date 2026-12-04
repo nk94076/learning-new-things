@@ -4,3 +4,5 @@
 .modlog{max-height:420px;overflow-y:auto;min-width:0}.modlog .statline{align-items:flex-start;gap:18px}.modlog code{max-width:50%;overflow-wrap:anywhere;white-space:pre-wrap;font-size:11px}.moduleconsole select{border:1px solid #e0e1e5;background:white;padding:8px;border-radius:6px}
 
 .traffic-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}.traffic-filter-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.traffic-filter-actions .primary,.traffic-filter-actions .secondary{width:auto}.traffic-filter-grid select{display:block;width:100%;margin-top:7px;padding:10px;border-radius:6px;border:1px solid #d9dce1;background:white}
+
+.domain-status-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.domain-status-head h3{margin:0}.domain-dns-summary{margin-top:8px;border-top:1px solid #eee;padding-top:14px;overflow-wrap:anywhere}.domain-dns-summary .statline span{text-align:right;max-width:67%;font-size:12px}.domain-status-head .secondary{width:auto}
