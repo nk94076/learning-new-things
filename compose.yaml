@@ -31,8 +31,9 @@ services:
     volumes:
       - ./db/migrations/002_platform.sql:/migrations/002_platform.sql:ro
       - ./db/migrations/003_account_security.sql:/migrations/003_account_security.sql:ro
+      - ./db/migrations/004_traffic_filter_editor.sql:/migrations/004_traffic_filter_editor.sql:ro
     entrypoint: ["sh","-c"]
-    command: ["psql -v ON_ERROR_STOP=1 -h db -U trafficcloud -d trafficcloud -f /migrations/002_platform.sql && psql -v ON_ERROR_STOP=1 -h db -U trafficcloud -d trafficcloud -f /migrations/003_account_security.sql"]
+    command: ["psql -v ON_ERROR_STOP=1 -h db -U trafficcloud -d trafficcloud -f /migrations/002_platform.sql && psql -v ON_ERROR_STOP=1 -h db -U trafficcloud -d trafficcloud -f /migrations/003_account_security.sql && psql -v ON_ERROR_STOP=1 -h db -U trafficcloud -d trafficcloud -f /migrations/004_traffic_filter_editor.sql"]
     depends_on:
       db:
         condition: service_healthy
