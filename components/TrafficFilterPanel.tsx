@@ -118,7 +118,7 @@ export default function TrafficFilterPanel({domainId}:{domainId:string}){
   }catch(e){setError((e as Error).message);}finally{setBusy(false);}
  };
  return <div className="rf-shell">
-  <div className="rf-topline"><div><span className="rf-eyebrow"><Filter size={13}/> TRAFFIC FILTER</span><h2>Rules &amp; Monitoring</h2><p>Build reusable rules to explore recorded security and analytics events.</p></div>
+  <div className="rf-topline"><div><span className="rf-eyebrow"><Filter size={13}/> TRAFFIC FILTER</span><h2>Rules &amp; Monitoring</h2><p>Create, save and compare event filters for your domain. Rules analyze existing records; no live visitor routing occurs.</p></div>
    <div className="rf-topactions"><button type="button" className="rf-iconbtn" onClick={()=>void load()} title="Refresh" disabled={busy}><RefreshCw size={16}/></button><button type="button" className="rf-save" onClick={()=>void save()} disabled={busy||!loaded}><Save size={15}/> Save</button></div>
   </div>
   <div className="rf-advisory"><ShieldCheck size={16}/> <span>Analytics-only configuration. These rules do not redirect visitors, serve alternate pages, or change live firewall behavior.</span></div>
