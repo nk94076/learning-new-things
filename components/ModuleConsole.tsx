@@ -14,6 +14,7 @@ export default function ModuleConsole({section,domainId,role}:Props){
  const [draft,setDraft]=useState({enabled:false,blocked_countries:'',blocked_cidrs:'',rate_limit_per_minute:'120'});
  const [label,setLabel]=useState(''),[scopes,setScopes]=useState<string[]>(['domains:read']),[secret,setSecret]=useState('');
  const [left,setLeft]=useState(''),[right,setRight]=useState('');
+ const [zipFile,setZipFile]=useState<File|null>(null);
  const editable=role==='owner'||role==='admin';
  let endpoint:string|null=null;
  if(section==='Firewall'&&domainId)endpoint='/api/domains/'+domainId+'/security';
@@ -37,6 +38,15 @@ export default function ModuleConsole({section,domainId,role}:Props){
   catch(e){setError((e as Error).message);return null;}finally{setBusy(false);}
  }
  async function reload(){if(endpoint)await change('GET');}
+ async function uploadZip(){
+  if(!zipFile||!domainId)return;
+  setBusy(true);setError('');setNotice('');
+  try{const form=new FormData();form.append('file',zipFile);
+   const r=await fetch('/api/domains/'+domainId+'/upload',{method:'POST',body:form});const d=await r.json();if(!r.ok)throw new Error(d.error||'Upload failed');
+   setNotice('ZIP uploaded to isolated preview storage. Preview path: '+d.previewPath);
+   const list=await api('/api/domains/'+domainId+'/deployments');setData(list);setZipFile(null);
+  }catch(e){setError((e as Error).message);}finally{setBusy(false);}
+ }
  return <div className="moduleconsole">
   {error&&<p className="error" role="alert">{error}</p>}
   {notice&&<p className="notice" role="status">{notice}</p>}
@@ -49,8 +59,8 @@ export default function ModuleConsole({section,domainId,role}:Props){
   {(section==='Analytics'||section==='Observability')&&<div className="panel card"><h3>Traffic events (last 30 days)</h3><p className="note">Not yet connected to a live tracking collector; zero counts are not fabricated.</p>
    <button className="secondary" onClick={reload} disabled={busy}>Refresh</button>
    {data&&<pre className="modpre">{JSON.stringify(data,null,2)}</pre>}</div>}
-  {section==='Sites'&&domainId&&<div className="panel card"><h3>Deployment registry</h3><p className="note">Stores safe deployment manifests; ZIP upload and isolated static-site serving are not implemented yet.</p>
-   <button className="secondary" disabled={busy} onClick={reload}>Refresh deployments</button>
+  {section==='Sites'&&domainId&&<div className="panel card"><h3>Deployment registry</h3><p className="note">ZIP files are extracted into isolated, versioned preview storage. Preview requires a separate subdomain and does not publish to the customer domain.</p>
+   <label>Static website ZIP<input type="file" accept=".zip,application/zip" onChange={e=>setZipFile(e.target.files?.[0]??null)}/></label><button className="primary" disabled={!editable||busy||!zipFile} onClick={uploadZip}>Upload ZIP</button><button className="secondary" disabled={busy} onClick={reload}>Refresh deployments</button>
    {data&&<pre className="modpre">{JSON.stringify(data,null,2)}</pre>}</div>}
   {section==='Team'&&<div className="panel card"><h3>Workspace members</h3><p className="note">Invitations need verified email delivery. Owner-only role changes are available through the API.</p>
    <button className="secondary" disabled={busy} onClick={reload}>Refresh</button>
