@@ -21,6 +21,17 @@ test('visitor creates account, adds domain, and can log in again',async({page})=
  const domains=(await domainResponse.json()).domains as Array<{id:string;hostname:string}>;
  const domain=domains.find(d=>d.hostname===hostname);
  expect(domain).toBeTruthy();
+ const filter=await page.request.put('/api/domains/'+domain!.id+'/filter-settings',{
+  headers:{origin:'http://127.0.0.1:3000'},
+  data:{mode:'matching',logic:'AND',rules:[{id:'fd89b11d-bb55-42b1-a077-8a1a6931eaa7',field:'device',operator:'is',values:['Mobile']}]}
+ });
+ expect(filter.status()).toBe(200);
+ const saved=await page.request.get('/api/domains/'+domain!.id+'/filter-settings');
+ expect(saved.status()).toBe(200);
+ expect((await saved.json()).config.rules[0].values).toEqual(['Mobile']);
+ await page.getByRole('button',{name:'Traffic filter'}).first().click();
+ await expect(page.getByRole('heading',{name:'Rules & Monitoring'})).toBeVisible();
+ await expect(page.getByText('Stream Mode & Event Scope')).toBeVisible();
  const zip=new yazl.ZipFile();
  zip.addBuffer(Buffer.from('<!doctype html><title>Preview test</title><h1>Ready</h1>'),'index.html');
  zip.end();

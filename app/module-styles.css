@@ -93,3 +93,11 @@
 .rf-bottom{display:flex;justify-content:flex-end}
 @media(max-width:950px){.rf-mode-grid,.rf-template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rf-country-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.rf-topline{align-items:flex-start}.rf-mode-grid,.rf-scope-grid,.rf-template-grid{grid-template-columns:1fr}.rf-flexhead{flex-wrap:wrap}.rf-rule-row{grid-template-columns:25px 1fr 1fr 26px}.rf-rule-value{grid-column:2/4}.rf-country-pop{min-width:0;left:-25px;right:-35px}.rf-country-list{grid-template-columns:repeat(2,minmax(0,1fr))}.rf-template-tools{width:100%;justify-content:space-between}.rf-search{flex:1}.rf-search input{width:100%}.rf-advisory{align-items:flex-start}.rf-preview-grid{grid-template-columns:1fr 1fr}}
+
+/* Override older generic module input styling inside the rule-editor only. */
+.moduleconsole .rf-shell label{font-size:11px;font-weight:500}
+.moduleconsole .rf-shell .rf-search input,.moduleconsole .rf-shell .rf-country-search input{height:auto;width:100%;display:block;margin:0;border:none;padding:0;background:transparent;outline:none;box-shadow:none;font-size:11px}
+.moduleconsole .rf-shell .rf-country-search input{height:29px}
+.moduleconsole .rf-shell .rf-scope input,.moduleconsole .rf-shell .rf-scope select,.moduleconsole .rf-shell .rf-rule-row select{font-size:12px;margin-top:5px;width:100%;padding:0 10px}
+.moduleconsole .rf-shell .rf-rule-row select{margin-top:0}
+.moduleconsole .rf-shell .rf-country-trigger{font-size:12px}
