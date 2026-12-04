@@ -6,6 +6,20 @@ on:
 jobs:
   test-build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: trafficcloud
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: trafficcloud
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U trafficcloud -d trafficcloud"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -13,8 +27,21 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm run test
+        env:
+          DATABASE_URL: postgresql://trafficcloud:test@127.0.0.1:5432/trafficcloud
+          APP_BASE_URL: https://botlens.cloud
+      - name: Verify SQL schema and migration
+        env:
+          PGPASSWORD: test
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U trafficcloud -d trafficcloud -f db/schema.sql
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U trafficcloud -d trafficcloud -f db/migrations/002_platform.sql
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U trafficcloud -d trafficcloud -f db/migrations/002_platform.sql
       - run: npm run lint
       - run: npm run build
         env:
-          DATABASE_URL: postgresql://test:test@localhost:5432/test
+          DATABASE_URL: postgresql://trafficcloud:test@127.0.0.1:5432/trafficcloud
           SESSION_SECRET: ci-only-build-secret-more-than-thirty-two-characters
+          APP_BASE_URL: https://botlens.cloud
