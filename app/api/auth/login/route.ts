@@ -7,6 +7,7 @@ import { credentials } from '../../../../lib/validators';
 import { fail } from '../../../../lib/http';
 import { rejectCrossOrigin, throttle } from '../../../../lib/request-security';
 export async function POST(req:Request){
+ try {
  const origin=rejectCrossOrigin(req);if(origin)return origin;
  const limited=await throttle(req,'login',12,900);if(limited)return limited;
  let input:unknown;try{input=await req.json();}catch{return fail('Invalid JSON');}
@@ -16,4 +17,8 @@ export async function POST(req:Request){
  const token=await createSession(rows[0].id,rows[0].session_version);
  (await cookies()).set('tc_session',token,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:604800});
  return NextResponse.json({user:{id:rows[0].id,email:rows[0].email}});
+ } catch (error) {
+  console.error('Login endpoint failed:', error);
+  return fail('Login service unavailable. Check database migrations and server logs.', 503);
+ }
 }

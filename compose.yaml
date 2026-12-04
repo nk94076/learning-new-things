@@ -30,8 +30,9 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
     volumes:
       - ./db/migrations/002_platform.sql:/migrations/002_platform.sql:ro
+      - ./db/migrations/003_account_security.sql:/migrations/003_account_security.sql:ro
     entrypoint: ["sh","-c"]
-    command: ["psql -v ON_ERROR_STOP=1 -h db -U trafficcloud -d trafficcloud -f /migrations/002_platform.sql"]
+    command: ["psql -v ON_ERROR_STOP=1 -h db -U trafficcloud -d trafficcloud -f /migrations/002_platform.sql && psql -v ON_ERROR_STOP=1 -h db -U trafficcloud -d trafficcloud -f /migrations/003_account_security.sql"]
     depends_on:
       db:
         condition: service_healthy
