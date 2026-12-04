@@ -3,6 +3,7 @@ import { db } from '../../../lib/db';
 import { currentUser,membership,canWrite } from '../../../lib/auth';
 import { domainInput } from '../../../lib/validators';
 import { fail } from '../../../lib/http';
+import { rejectCrossOrigin } from '../../../lib/request-security';
 async function access(){const user=await currentUser();if(!user)return null;const m=await membership(user.id);return m?{user,m}:null;}
 export async function GET(){
  const a=await access();if(!a)return fail('Unauthorized',401);
@@ -10,6 +11,7 @@ export async function GET(){
  return NextResponse.json({domains:rows});
 }
 export async function POST(req:Request){
+ const cross=rejectCrossOrigin(req);if(cross)return cross;
  const a=await access();if(!a)return fail('Unauthorized',401);if(!canWrite(a.m.role))return fail('Forbidden',403);
  let input:unknown;try{input=await req.json();}catch{return fail('Invalid JSON');}
  const parsed=domainInput.safeParse(input);if(!parsed.success)return fail('Invalid hostname, label or method');

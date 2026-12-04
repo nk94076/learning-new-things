@@ -1,3 +1,4 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-export async function POST(){(await cookies()).delete('tc_session');return NextResponse.json({success:true});}
+import { rejectCrossOrigin } from '../../../../lib/request-security';
+export async function POST(req:Request){const cross=rejectCrossOrigin(req);if(cross)return cross;(await cookies()).delete('tc_session');return NextResponse.json({success:true});}

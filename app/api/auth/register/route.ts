@@ -5,8 +5,11 @@ import { db } from '../../../../lib/db';
 import { createSession } from '../../../../lib/auth';
 import { credentials } from '../../../../lib/validators';
 import { fail } from '../../../../lib/http';
+import { rejectCrossOrigin, throttle } from '../../../../lib/request-security';
 
 export async function POST(req: Request) {
+  const origin = rejectCrossOrigin(req); if (origin) return origin;
+  const limited = await throttle(req, 'register', 5, 3600); if (limited) return limited;
   let input: unknown;
   try { input = await req.json(); } catch { return fail('Invalid JSON'); }
   const parsed = credentials.safeParse(input);

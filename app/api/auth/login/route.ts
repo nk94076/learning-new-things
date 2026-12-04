@@ -5,7 +5,10 @@ import { db } from '../../../../lib/db';
 import { createSession } from '../../../../lib/auth';
 import { credentials } from '../../../../lib/validators';
 import { fail } from '../../../../lib/http';
+import { rejectCrossOrigin, throttle } from '../../../../lib/request-security';
 export async function POST(req:Request){
+ const origin=rejectCrossOrigin(req);if(origin)return origin;
+ const limited=await throttle(req,'login',12,900);if(limited)return limited;
  let input:unknown;try{input=await req.json();}catch{return fail('Invalid JSON');}
  const parsed=credentials.safeParse(input);if(!parsed.success)return fail('Invalid credentials',401);
  const {rows}=await db.query('SELECT id,email,password_hash FROM users WHERE email=$1',[parsed.data.email]);

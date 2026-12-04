@@ -10,6 +10,20 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+  migrate:
+    image: postgres:16-alpine
+    restart: "no"
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - ./db/migrations/002_platform.sql:/migrations/002_platform.sql:ro
+    entrypoint: ["sh","-c"]
+    command: ["psql -v ON_ERROR_STOP=1 -h db -U trafficcloud -d trafficcloud -f /migrations/002_platform.sql"]
+    depends_on:
+      db:
+        condition: service_healthy
   db:
     image: postgres:16-alpine
     restart: unless-stopped
