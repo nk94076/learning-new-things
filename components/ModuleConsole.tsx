@@ -17,6 +17,8 @@ export default function ModuleConsole({section,domainId,role}:Props){
  const [left,setLeft]=useState(''),[right,setRight]=useState('');
  const [zipFile,setZipFile]=useState<File|null>(null);
  const editable=role==='owner'||role==='admin';
+ const members=Array.isArray(data?.members)?data.members as Array<{id:string;email:string;role:string}>:[];
+ const keys=Array.isArray(data?.keys)?data.keys as Array<{id:string;label:string;scopes:string[];revoked_at:string|null}>:[];
  let endpoint:string|null=null;
  if(section==='Firewall'&&domainId)endpoint='/api/domains/'+domainId+'/security';
  if(section==='Observability'&&domainId)endpoint='/api/domains/'+domainId+'/analytics';
@@ -63,14 +65,16 @@ export default function ModuleConsole({section,domainId,role}:Props){
    {data&&<pre className="modpre">{JSON.stringify(data,null,2)}</pre>}</div>}
   {section==='Team'&&<div className="panel card"><h3>Workspace members</h3><p className="note">Invitations need verified email delivery. Owner-only role changes are available through the API.</p>
    <button className="secondary" disabled={busy} onClick={reload}>Refresh</button>
-   {data&&<pre className="modpre">{JSON.stringify(data,null,2)}</pre>}</div>}
+   {members.map(member=><div className="statline" key={member.id}><span>{member.email} · {member.role}</span>{role==='owner'&&member.role!=='owner'&&<select disabled={busy} value={member.role} onChange={async e=>{const selected=e.target.value;const result=await change('PATCH',{userId:member.id,role:selected},'/api/team');if(result)await change('GET',undefined,'/api/team');}}><option value="admin">Admin</option><option value="viewer">Viewer</option></select>}</div>)}
+   {!members.length&&<p className="note">No members loaded.</p>}</div>}
   {section==='API keys'&&<div className="panel card"><h3>Scoped API keys</h3><p className="note">Keys are stored as hashes and can be revoked; Scoped v1 read-domain and server-side event APIs accept these keys. Keep them out of browser JavaScript.</p>
    <label>Key label<input value={label} onChange={e=>setLabel(e.target.value)} placeholder="Development key" maxLength={80}/></label>
    <div className="modcheck">{['domains:read','domains:write','analytics:read','analytics:write'].map(s=><label key={s}><input type="checkbox" checked={scopes.includes(s)} onChange={e=>setScopes(a=>e.target.checked?[...a,s]:a.filter(v=>v!==s))}/>{s}</label>)}</div>
    <button className="primary" disabled={!editable||busy||!label||scopes.length===0} onClick={async()=>{const v=await change('POST',{label,scopes});if(v?.secret)setSecret(v.secret as string)}}>Generate key</button>
    {secret&&<div className="notice"><b>Copy this key now (shown once):</b><code className="modsecret">{secret}</code><button className="secondary" onClick={()=>navigator.clipboard.writeText(secret)}>Copy</button></div>}
-   <button className="secondary" onClick={reload}>List keys</button>
-   {data&&<pre className="modpre">{JSON.stringify(data,null,2)}</pre>}</div>}
+   <button className="secondary" onClick={reload}>Refresh keys</button>
+   {keys.map(key=><div className="statline" key={key.id}><span><strong>{key.label}</strong><small style={{display:'block'}}>{key.scopes.join(', ')} · {key.revoked_at?'Revoked':'Active'}</small></span>{!key.revoked_at&&editable&&<button className="secondary" disabled={busy} onClick={async()=>{if(!window.confirm('Revoke this API key?'))return;const result=await change('DELETE',{id:key.id},'/api/api-keys');if(result)await change('GET',undefined,'/api/api-keys');}}>Revoke</button>}</div>)}
+   {!keys.length&&<p className="note">No API keys listed.</p>}</div>}
   {section==='Profile'&&<ProfilePanel/>}
   {section==='Audit logs'&&<div className="panel card"><h3>Workspace audit history</h3><p className="note">Owner-only change history. No financial or personal secrets are included.</p><button className="secondary" onClick={reload} disabled={busy}>Refresh events</button>{data&&<pre className="modpre">{JSON.stringify(data,null,2)}</pre>}</div>}
   {section==='Review lab'&&<div className="panel card"><h3>Offline content-consistency lab</h3><p className="note">Compare two HTML samples in a local sandbox. No advertising reviewer impersonation or access to external URLs.</p>
