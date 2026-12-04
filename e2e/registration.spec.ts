@@ -1,0 +1,25 @@
+import {test,expect} from '@playwright/test';
+test('visitor creates account, adds domain, and can log in again',async({page})=>{
+ const stamp=Date.now().toString(36);
+ const email='browser-'+stamp+'@example.test';
+ const pwd='Test-account-Secret-1234!';
+ const hostname='test-'+stamp+'.example.org';
+ await page.goto('/register');
+ await page.getByLabel('EMAIL ADDRESS').fill(email);
+ await page.getByLabel('PASSWORD',{exact:true}).fill(pwd);
+ await page.getByLabel('CONFIRM PASSWORD').fill(pwd);
+ await page.getByRole('button',{name:/Create account/}).click();
+ await expect(page).toHaveURL(/\/dashboard/,{timeout:30000});
+ await expect(page.getByRole('heading',{name:'Manage domains'})).toBeVisible();
+ await page.getByRole('button',{name:'Add domain'}).click();
+ await page.getByLabel('HOSTNAME').fill(hostname);
+ await page.getByLabel('LABEL (OPTIONAL)').fill('Browser test');
+ await page.getByRole('dialog').getByRole('button',{name:'Add domain'}).click();
+ await expect(page.getByRole('heading',{name:hostname})).toBeVisible();
+ await page.getByRole('button',{name:'Log out'}).click();
+ await expect(page).toHaveURL(/\/login/);
+ await page.getByLabel('EMAIL ADDRESS').fill(email);
+ await page.getByLabel('PASSWORD').fill(pwd);
+ await page.getByRole('button',{name:/Sign in/}).click();
+ await expect(page).toHaveURL(/\/dashboard/);
+});
