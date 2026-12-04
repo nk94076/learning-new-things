@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import ProfilePanel from './ProfilePanel';
 import AnalyticsPanel from './AnalyticsPanel';
+import EventLogsPanel from './EventLogsPanel';
 type Props={section:string;domainId?:string;role:string};
 type Value=Record<string,unknown>;
 async function api(url:string,method='GET',body?:unknown){
@@ -59,7 +60,8 @@ export default function ModuleConsole({section,domainId,role}:Props){
    <label>IP / CIDR entries (comma-separated)<input value={draft.blocked_cidrs} onChange={e=>setDraft(v=>({...v,blocked_cidrs:e.target.value}))} placeholder="192.0.2.0/24"/></label>
    <label>Requests per minute<input type="number" min="1" max="100000" value={draft.rate_limit_per_minute} onChange={e=>setDraft(v=>({...v,rate_limit_per_minute:e.target.value}))}/></label>
    <button className="primary" disabled={!editable||busy} onClick={()=>change('PUT',{enabled:draft.enabled,blocked_countries:draft.blocked_countries.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean),blocked_cidrs:draft.blocked_cidrs.split(',').map(s=>s.trim()).filter(Boolean),rate_limit_per_minute:Number(draft.rate_limit_per_minute)})}>Save draft policy</button></div>}
-  {(section==='Analytics'||section==='Observability')&&<AnalyticsPanel domainId={section==='Observability'?domainId:undefined}/>}
+  {section==='Analytics'&&<AnalyticsPanel/>}
+  {section==='Observability'&&domainId&&<><AnalyticsPanel domainId={domainId}/><EventLogsPanel domainId={domainId}/></>}
   {section==='Sites'&&domainId&&<div className="panel card"><h3>Deployment registry</h3><p className="note">ZIP files are extracted into isolated, versioned preview storage. Preview requires a separate subdomain and does not publish to the customer domain.</p>
    <label>Static website ZIP<input type="file" accept=".zip,application/zip" onChange={e=>setZipFile(e.target.files?.[0]??null)}/></label><button className="primary" disabled={!editable||busy||!zipFile} onClick={uploadZip}>Upload ZIP</button><button className="secondary" disabled={busy} onClick={reload}>Refresh deployments</button>
    {data&&<pre className="modpre">{JSON.stringify(data,null,2)}</pre>}</div>}
