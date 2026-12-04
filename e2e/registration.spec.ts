@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import * as yazl from 'yazl';
 test('visitor creates account, adds domain, and can log in again',async({page})=>{
  const stamp=Date.now().toString(36);
  const email='browser-'+stamp+'@example.test';
@@ -16,6 +17,22 @@ test('visitor creates account, adds domain, and can log in again',async({page})=
  await page.getByLabel('LABEL (OPTIONAL)').fill('Browser test');
  await page.getByRole('dialog').getByRole('button',{name:'Add domain'}).click();
  await expect(page.getByRole('heading',{name:hostname})).toBeVisible();
+ const domainResponse=await page.request.get('/api/domains');
+ const domains=(await domainResponse.json()).domains as Array<{id:string;hostname:string}>;
+ const domain=domains.find(d=>d.hostname===hostname);
+ expect(domain).toBeTruthy();
+ const zip=new yazl.ZipFile();
+ zip.addBuffer(Buffer.from('<!doctype html><title>Preview test</title><h1>Ready</h1>'),'index.html');
+ zip.end();
+ const chunks:Buffer[]=[];
+ for await(const chunk of zip.outputStream)chunks.push(Buffer.from(chunk));
+ const upload=await page.request.post('/api/domains/'+domain!.id+'/upload',{
+  headers:{origin:'http://127.0.0.1:3000'},
+  multipart:{file:{name:'website.zip',mimeType:'application/zip',buffer:Buffer.concat(chunks)}}
+ });
+ expect(upload.status()).toBe(201);
+ const preview=await upload.json();
+ expect(preview.previewPath).toContain('/sites/'+domain!.id+'/');
  await page.getByRole('button',{name:'Log out'}).click();
  await expect(page).toHaveURL(/\/login/);
  await page.getByLabel('EMAIL ADDRESS').fill(email);

@@ -13,7 +13,8 @@ export default defineConfig({
   env:{
     DATABASE_URL:process.env.DATABASE_URL??'postgres://trafficcloud:test@127.0.0.1:5432/trafficcloud',
     SESSION_SECRET:process.env.SESSION_SECRET??'e2e-local-test-secret-not-for-production-123456',
-    APP_BASE_URL:'http://127.0.0.1:3000'
+    APP_BASE_URL:'http://127.0.0.1:3000',
+    SITE_ROOT:'/tmp/trafficcloud-test-sites'
   }
  }
 });
