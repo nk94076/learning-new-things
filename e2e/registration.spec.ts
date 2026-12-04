@@ -33,6 +33,8 @@ test('visitor creates account, adds domain, and can log in again',async({page})=
  console.log('TRAFFIC FILTER BODY:',(await page.locator('body').innerText()).slice(-4000));
  await expect(page.getByRole('heading',{name:'Rules & Monitoring'})).toBeVisible();
  await expect(page.getByText('Stream Mode & Event Scope')).toBeVisible();
+ await expect(page.getByRole('navigation',{name:'Domain navigation'})).toBeVisible();
+ await expect(page.getByRole('link',{name:/Visit site/})).toHaveAttribute('href','https://'+hostname);
  const zip=new yazl.ZipFile();
  zip.addBuffer(Buffer.from('<!doctype html><title>Preview test</title><h1>Ready</h1>'),'index.html');
  zip.end();
