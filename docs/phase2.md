@@ -1,27 +1,26 @@
-# Phase 2+ development snapshot — implementation and limitations
+# Phase 2+ code delivered on feature branch
 
-## Implemented in this branch
-- CSRF origin checking on session-protected write endpoints (requires HTTPS and host match)
-- Persistent, coarse IP-window rate limits for login/signup; additional abuse controls needed before public production
-- Domain DNS TXT ownership challenge (hashed server-side, real public DNS query)
-- Workspace-scoped draft security policies (not enforced at edge)
-- Workspace-scoped analytics aggregation endpoint (does not collect live traffic)
-- Team member listing and owner-only role adjustment (invitation flow not ready)
-- Scoped API key creation/revocation with hash-at-rest (not enabled as API authentication yet)
-- Deployment manifest validation and draft record (not ZIP upload or web serving)
-- Offline, sandbox-style content consistency check (no Google-like identity mimicry)
-- Additive, idempotent database migration and CI tests
+## Implemented for technical review
+- Session-origin checks, persistent login/signup throttling
+- DNS TXT ownership token generation and public DNS verification
+- Domain security policies stored as drafts (NOT enforced)
+- Domain analytics and trusted server-side events via scoped API keys
+- Team membership listing and owner-only role assignment
+- API key generation, listing and revocation; v1 domain read and event submission APIs
+- Safe draft site deployment manifest (no HTML hosting yet)
+- Offline HTML content consistency lab with workspace-specific history
+- Additive PostgreSQL migration, automated unit tests and TypeScript/build CI
+- Next.js dashboard integration for verification, firewall drafts, API keys, events, team and review lab
+- Manual, opt-in GitHub deployment workflow requiring dedicated secrets, backups and confirmation
 
-## Not yet complete
-Cloudflare account OAuth/token management and authorized DNS edits; SSL automation; DNS monitoring scheduler; isolated static hosting and archive extraction; HTTP WAF enforcement; consent-based tracking beacon; real-time logs; email invitations/password reset; TOTP; key-based v1 auth; UI for every new backend route; backups/restore drill; automated CD and live browser tests.
+## Not complete / external dependencies
+- Real Cloudflare zone provisioning and SSL renewal
+- ZIP upload and isolated static website hosting
+- Security rule enforcement at edge
+- Automated click collection / consent UX
+- Webhooks, password resets, email invites, 2FA
+- Detailed logs, custom dashboards and admin control plane
+- Complete integration and load testing, automatic rollout/rollback
 
-## Deployment caution
-Before deploying to botlens.cloud:
-1. Backup PostgreSQL volume and existing CloudPanel/Nginx vhosts.
-2. Confirm .env SESSION_SECRET (32+ chars) and correct database password.
-3. Pull the branch only after CI succeeds.
-4. Run docker compose up -d --build. The migration service applies db/migrations/002_platform.sql to the EXISTING database before web begins.
-5. Check docker compose ps and /api/health.
-6. Protect registration with IP allowlist or staging auth until hardened.
-
-The site remains a development MVP. No claim of fully implemented 10 phases or production readiness.
+## Safe deployment
+Review CI, merge feature branch when approved. Deploy manually with backups, and verify migration service succeeded before HTTP testing. No claim of production readiness.
