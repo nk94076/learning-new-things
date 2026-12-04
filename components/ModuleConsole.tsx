@@ -67,7 +67,7 @@ export default function ModuleConsole({section,domainId,role}:Props){
    {data&&<pre className="modpre">{JSON.stringify(data,null,2)}</pre>}</div>}
   {section==='Domain verification'&&domainId&&<div className="panel card"><h3>DNS TXT ownership verification</h3><p className="note">Create the TXT record in your domain DNS manager. Only successful DNS lookup can verify ownership.</p>
    <button className="primary" disabled={!editable||busy} onClick={()=>change('POST',{},'/api/domains/'+domainId+'/verification')}>Generate new verification token</button>
-   <button className="secondary" disabled={!editable||busy} onClick={()=>change('PUT',{},'/api/domains/'+domainId+'/verification')}>Check DNS record</button>
+   <button className="secondary" disabled={!editable||busy} onClick={()=>change('PUT',{},'/api/domains/'+domainId+'/verification')}>Check DNS record</button><button className="secondary" disabled={busy} onClick={()=>change('GET',undefined,'/api/domains/'+domainId+'/cloudflare')}>Cloudflare zone status (read-only)</button>
    {data&&<pre className="modpre">{JSON.stringify(data,null,2)}</pre>}</div>}
   {!['Firewall','Analytics','Observability','Sites','Team','API keys','Review lab','Domain verification'].includes(section)&&<div className="panel placeholder"><h3>{section}</h3><p>Module requires separate verified integrations; no live functionality is claimed here.</p></div>}
  </div>;
