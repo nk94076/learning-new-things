@@ -30,6 +30,7 @@ test('visitor creates account, adds domain, and can log in again',async({page})=
  expect(saved.status()).toBe(200);
  expect((await saved.json()).config.rules[0].values).toEqual(['Mobile']);
  await page.getByRole('button',{name:'Traffic filter'}).first().click();
+ console.log('TRAFFIC FILTER BODY:',(await page.locator('body').innerText()).slice(-4000));
  await expect(page.getByRole('heading',{name:'Rules & Monitoring'})).toBeVisible();
  await expect(page.getByText('Stream Mode & Event Scope')).toBeVisible();
  const zip=new yazl.ZipFile();
