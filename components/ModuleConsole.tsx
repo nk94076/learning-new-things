@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import ProfilePanel from './ProfilePanel';
 type Props={section:string;domainId?:string;role:string};
 type Value=Record<string,unknown>;
 async function api(url:string,method='GET',body?:unknown){
@@ -31,7 +32,7 @@ export default function ModuleConsole({section,domainId,role}:Props){
  },[section,domainId]);
  async function change(method:string,body?:unknown,url=endpoint){
   if(!url)return;setBusy(true);setError('');setNotice('');
-  try{const v=await api(url,method,body);setData(v);setNotice('Request completed successfully');return v;}
+  try{const v=await api(url,method,body);setData(url==='/api/api-keys' && v.secret ? {key:v.key,warning:v.warning} : v);setNotice('Request completed successfully');return v;}
   catch(e){setError((e as Error).message);return null;}finally{setBusy(false);}
  }
  async function reload(){if(endpoint)await change('GET');}
@@ -60,6 +61,7 @@ export default function ModuleConsole({section,domainId,role}:Props){
    {secret&&<div className="notice"><b>Copy this key now (shown once):</b><code className="modsecret">{secret}</code><button className="secondary" onClick={()=>navigator.clipboard.writeText(secret)}>Copy</button></div>}
    <button className="secondary" onClick={reload}>List keys</button>
    {data&&<pre className="modpre">{JSON.stringify(data,null,2)}</pre>}</div>}
+  {section==='Profile'&&<ProfilePanel/>}
   {section==='Review lab'&&<div className="panel card"><h3>Offline content-consistency lab</h3><p className="note">Compare two HTML samples in a local sandbox. No advertising reviewer impersonation or access to external URLs.</p>
    <label>Original HTML<textarea rows={7} value={left} onChange={e=>setLeft(e.target.value)} placeholder="<html>Original test HTML</html>"/></label>
    <label>Comparison HTML<textarea rows={7} value={right} onChange={e=>setRight(e.target.value)} placeholder="<html>Comparison HTML</html>"/></label>
@@ -67,8 +69,8 @@ export default function ModuleConsole({section,domainId,role}:Props){
    {data&&<pre className="modpre">{JSON.stringify(data,null,2)}</pre>}</div>}
   {section==='Domain verification'&&domainId&&<div className="panel card"><h3>DNS TXT ownership verification</h3><p className="note">Create the TXT record in your domain DNS manager. Only successful DNS lookup can verify ownership.</p>
    <button className="primary" disabled={!editable||busy} onClick={()=>change('POST',{},'/api/domains/'+domainId+'/verification')}>Generate new verification token</button>
-   <button className="secondary" disabled={!editable||busy} onClick={()=>change('PUT',{},'/api/domains/'+domainId+'/verification')}>Check DNS record</button><button className="secondary" disabled={busy} onClick={()=>change('GET',undefined,'/api/domains/'+domainId+'/cloudflare')}>Cloudflare zone status (read-only)</button>
+   <button className="secondary" disabled={!editable||busy} onClick={()=>change('PUT',{},'/api/domains/'+domainId+'/verification')}>Check DNS record</button><button className="secondary" disabled={busy} onClick={()=>change('GET',undefined,'/api/domains/'+domainId+'/cloudflare')}>Cloudflare zone status (read-only)</button><button className="secondary" disabled={busy} onClick={()=>change('GET',undefined,'/api/domains/'+domainId+'/dns-status')}>Check DNS records</button>
    {data&&<pre className="modpre">{JSON.stringify(data,null,2)}</pre>}</div>}
-  {!['Firewall','Analytics','Observability','Sites','Team','API keys','Review lab','Domain verification'].includes(section)&&<div className="panel placeholder"><h3>{section}</h3><p>Module requires separate verified integrations; no live functionality is claimed here.</p></div>}
+  {!['Firewall','Analytics','Observability','Sites','Team','API keys','Review lab','Domain verification','Profile'].includes(section)&&<div className="panel placeholder"><h3>{section}</h3><p>Module requires separate verified integrations; no live functionality is claimed here.</p></div>}
  </div>;
 }
