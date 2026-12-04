@@ -1,0 +1,19 @@
+name: CI
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run build
+        env:
+          DATABASE_URL: postgresql://test:test@localhost:5432/test
+          SESSION_SECRET: ci-only-build-secret-more-than-thirty-two-characters
