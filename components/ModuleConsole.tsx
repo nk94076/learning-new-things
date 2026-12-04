@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import ProfilePanel from './ProfilePanel';
 import AnalyticsPanel from './AnalyticsPanel';
 import EventLogsPanel from './EventLogsPanel';
+import TrafficFilterPanel from './TrafficFilterPanel';
 type Props={section:string;domainId?:string;role:string};
 type Value=Record<string,unknown>;
 async function api(url:string,method='GET',body?:unknown){
@@ -60,6 +61,7 @@ export default function ModuleConsole({section,domainId,role}:Props){
    <label>IP / CIDR entries (comma-separated)<input value={draft.blocked_cidrs} onChange={e=>setDraft(v=>({...v,blocked_cidrs:e.target.value}))} placeholder="192.0.2.0/24"/></label>
    <label>Requests per minute<input type="number" min="1" max="100000" value={draft.rate_limit_per_minute} onChange={e=>setDraft(v=>({...v,rate_limit_per_minute:e.target.value}))}/></label>
    <button className="primary" disabled={!editable||busy} onClick={()=>change('PUT',{enabled:draft.enabled,blocked_countries:draft.blocked_countries.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean),blocked_cidrs:draft.blocked_cidrs.split(',').map(s=>s.trim()).filter(Boolean),rate_limit_per_minute:Number(draft.rate_limit_per_minute)})}>Save draft policy</button></div>}
+  {section==='Traffic filter'&&domainId&&<TrafficFilterPanel domainId={domainId}/>}
   {section==='Analytics'&&<AnalyticsPanel/>}
   {section==='Observability'&&domainId&&<><AnalyticsPanel domainId={domainId}/><EventLogsPanel domainId={domainId}/></>}
   {section==='Sites'&&domainId&&<div className="panel card"><h3>Deployment registry</h3><p className="note">ZIP files are extracted into isolated, versioned preview storage. Preview requires a separate subdomain and does not publish to the customer domain.</p>
@@ -88,6 +90,6 @@ export default function ModuleConsole({section,domainId,role}:Props){
    <button className="primary" disabled={!editable||busy} onClick={()=>change('POST',{},'/api/domains/'+domainId+'/verification')}>Generate new verification token</button>
    <button className="secondary" disabled={!editable||busy} onClick={()=>change('PUT',{},'/api/domains/'+domainId+'/verification')}>Check DNS record</button><button className="secondary" disabled={busy} onClick={()=>change('GET',undefined,'/api/domains/'+domainId+'/cloudflare')}>Cloudflare zone status (read-only)</button><button className="secondary" disabled={busy} onClick={()=>change('GET',undefined,'/api/domains/'+domainId+'/dns-status')}>Check DNS records</button>
    {data&&<pre className="modpre">{JSON.stringify(data,null,2)}</pre>}</div>}
-  {!['Firewall','Analytics','Observability','Sites','Team','API keys','Review lab','Domain verification','Profile','Audit logs'].includes(section)&&<div className="panel placeholder"><h3>{section}</h3><p>Module requires separate verified integrations; no live functionality is claimed here.</p></div>}
+  {!['Firewall','Analytics','Observability','Sites','Team','API keys','Review lab','Domain verification','Profile','Audit logs','Traffic filter'].includes(section)&&<div className="panel placeholder"><h3>{section}</h3><p>Module requires separate verified integrations; no live functionality is claimed here.</p></div>}
  </div>;
 }
