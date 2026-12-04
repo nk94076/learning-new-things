@@ -53,9 +53,9 @@ export default function ModuleConsole({section,domainId,role}:Props){
   {section==='Team'&&<div className="panel card"><h3>Workspace members</h3><p className="note">Invitations need verified email delivery. Owner-only role changes are available through the API.</p>
    <button className="secondary" disabled={busy} onClick={reload}>Refresh</button>
    {data&&<pre className="modpre">{JSON.stringify(data,null,2)}</pre>}</div>}
-  {section==='API keys'&&<div className="panel card"><h3>Scoped API keys</h3><p className="note">Keys are stored as hashes and can be revoked; bearer-key authentication is not enabled yet. Do not rely on generated keys for external API access.</p>
+  {section==='API keys'&&<div className="panel card"><h3>Scoped API keys</h3><p className="note">Keys are stored as hashes and can be revoked; Scoped v1 read-domain and server-side event APIs accept these keys. Keep them out of browser JavaScript.</p>
    <label>Key label<input value={label} onChange={e=>setLabel(e.target.value)} placeholder="Development key" maxLength={80}/></label>
-   <div className="modcheck">{['domains:read','domains:write','analytics:read'].map(s=><label key={s}><input type="checkbox" checked={scopes.includes(s)} onChange={e=>setScopes(a=>e.target.checked?[...a,s]:a.filter(v=>v!==s))}/>{s}</label>)}</div>
+   <div className="modcheck">{['domains:read','domains:write','analytics:read','analytics:write'].map(s=><label key={s}><input type="checkbox" checked={scopes.includes(s)} onChange={e=>setScopes(a=>e.target.checked?[...a,s]:a.filter(v=>v!==s))}/>{s}</label>)}</div>
    <button className="primary" disabled={!editable||busy||!label||scopes.length===0} onClick={async()=>{const v=await change('POST',{label,scopes});if(v?.secret)setSecret(v.secret as string)}}>Generate key</button>
    {secret&&<div className="notice"><b>Copy this key now (shown once):</b><code className="modsecret">{secret}</code><button className="secondary" onClick={()=>navigator.clipboard.writeText(secret)}>Copy</button></div>}
    <button className="secondary" onClick={reload}>List keys</button>

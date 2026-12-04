@@ -7,15 +7,19 @@ import { fail } from './http';
  * Use stricter CSRF tokens as a follow-up defense in depth before production.
  */
 export function sameOrigin(req: Request): boolean {
-  const origin = req.headers.get('origin');
-  if (!origin) return false;
+  const origin=req.headers.get('origin');
+  if(!origin)return false;
   try {
-    const o = new URL(origin);
-    const host = req.headers.get('host');
-    if (!host) return false;
-    return (o.protocol === 'https:' || (o.protocol === 'http:' && /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)))
-      && o.host.toLowerCase() === host.toLowerCase();
-  } catch { return false; }
+    const supplied=new URL(origin);
+    const host=req.headers.get('host');
+    if(!host)return false;
+    const isLocal=/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
+    if(isLocal)return supplied.protocol==='http:' && supplied.host.toLowerCase()===host.toLowerCase();
+    const expected=process.env.APP_BASE_URL;
+    if(!expected)return supplied.protocol==='https:' && supplied.host.toLowerCase()===host.toLowerCase();
+    const canonical=new URL(expected);
+    return supplied.origin===canonical.origin && canonical.host.toLowerCase()===host.toLowerCase();
+  }catch{return false;}
 }
 export function rejectCrossOrigin(req: Request) {
   return sameOrigin(req) ? null : fail('Invalid request origin', 403);

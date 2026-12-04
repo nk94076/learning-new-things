@@ -5,7 +5,7 @@ import { db } from '../../../lib/db';
 import { currentUser,membership,canWrite } from '../../../lib/auth';
 import { rejectCrossOrigin } from '../../../lib/request-security';
 import { fail } from '../../../lib/http';
-const inputSchema=z.object({label:z.string().trim().min(1).max(80),scopes:z.array(z.enum(['domains:read','domains:write','analytics:read'])).min(1).max(3)});
+const inputSchema=z.object({label:z.string().trim().min(1).max(80),scopes:z.array(z.enum(['domains:read','domains:write','analytics:read','analytics:write'])).min(1).max(4)});
 const digest=(s:string)=>createHash('sha256').update(s).digest('hex');
 async function access(){
  const u=await currentUser();if(!u)return null;

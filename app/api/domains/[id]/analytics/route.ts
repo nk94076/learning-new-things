@@ -12,5 +12,5 @@ export async function GET(_req:Request,c:C){
  const {rows}=await db.query(`SELECT date_trunc('day',occurred_at) AS day,kind,COUNT(*)::int AS total
  FROM domain_events WHERE domain_id=$1 AND occurred_at>=now()-interval '30 days'
  GROUP BY 1,2 ORDER BY 1 DESC,2`,[id]);
- return NextResponse.json({series:rows,hasInstrumentation:false,note:'Events are not collected from live visitors until consent-aware instrumentation is configured.'});
+ return NextResponse.json({series:rows,hasInstrumentation:rows.length>0,note:'Displays events submitted by trusted, consent-aware server-side integrations; no automatic visitor tracking is enabled.'});
 }
