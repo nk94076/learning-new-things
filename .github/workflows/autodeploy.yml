@@ -1,0 +1,52 @@
+name: Auto deploy after green main CI
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  release:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Install verified SSH host configuration
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          SSH_HOST_KEY: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+        run: |
+          set -eu
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_HOST_KEY" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+      - name: Deploy exactly the CI-tested main revision
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]]
+          ssh -o BatchMode=yes "$VPS_USER@$VPS_HOST" "bash -s -- '$DEPLOY_SHA'" <<'REMOTE'
+          set -euo pipefail
+          SHA="$1"
+          cd /opt/trafficcloud
+          git fetch origin main
+          ACTUAL="$(git rev-parse origin/main)"
+          if [ "$ACTUAL" != "$SHA" ]; then
+            echo "Main advanced after CI. Refusing to deploy a different revision."
+            exit 1
+          fi
+          mkdir -p backups
+          chmod 700 backups
+          BACKUP="backups/trafficcloud-$(date -u +%Y%m%dT%H%M%SZ).dump"
+          docker compose exec -T db pg_dump -U trafficcloud -d trafficcloud -Fc > "$BACKUP"
+          test -s "$BACKUP"
+          git checkout main
+          git pull --ff-only origin main
+          docker compose up -d --build
+          curl --fail --silent --show-error http://127.0.0.1:3200/api/health
+          REMOTE

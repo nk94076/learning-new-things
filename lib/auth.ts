@@ -6,8 +6,8 @@ const key=()=>{
  if(!secret || secret.length<32)throw new Error('SESSION_SECRET must be at least 32 characters');
  return new TextEncoder().encode(secret);
 };
-export async function createSession(userId:string){
- return new SignJWT({}).setProtectedHeader({alg:'HS256'}).setSubject(userId).setIssuedAt().setExpirationTime('7d').sign(key());
+export async function createSession(userId:string,version=0){
+ return new SignJWT({v:version}).setProtectedHeader({alg:'HS256'}).setSubject(userId).setIssuedAt().setExpirationTime('7d').sign(key());
 }
 export async function currentUser(){
  const token=(await cookies()).get('tc_session')?.value;
@@ -16,8 +16,9 @@ export async function currentUser(){
   const {payload}=await jwtVerify(token,key(),{algorithms:['HS256']});
   const id=payload.sub;
   if(!id)return null;
-  const {rows}=await db.query('SELECT id,email,display_name FROM users WHERE id=$1',[id]);
-  return rows[0] as {id:string,email:string,display_name:string}|undefined ?? null;
+  const {rows}=await db.query('SELECT id,email,display_name,session_version FROM users WHERE id=$1',[id]);
+  if(!rows[0]||rows[0].session_version!==(typeof payload.v==='number'?payload.v:0))return null;
+  return {id:rows[0].id,email:rows[0].email,display_name:rows[0].display_name} as {id:string,email:string,display_name:string};
  }catch{return null;}
 }
 export async function membership(userId:string){

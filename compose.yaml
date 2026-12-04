@@ -5,8 +5,33 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgres://trafficcloud:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/trafficcloud
+      SITE_ROOT: /data/sites
+    volumes:
+      - sitefiles:/data/sites
     ports:
       - "127.0.0.1:3200:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+  preview:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3300:8080"
+    volumes:
+      - sitefiles:/usr/share/nginx/html:ro
+      - ./ops/preview-nginx.conf:/etc/nginx/conf.d/default.conf:ro
+  migrate:
+    image: postgres:16-alpine
+    restart: "no"
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - ./db/migrations/002_platform.sql:/migrations/002_platform.sql:ro
+    entrypoint: ["sh","-c"]
+    command: ["psql -v ON_ERROR_STOP=1 -h db -U trafficcloud -d trafficcloud -f /migrations/002_platform.sql"]
     depends_on:
       db:
         condition: service_healthy
@@ -27,3 +52,4 @@ services:
       retries: 15
 volumes:
   pgdata:
+  sitefiles:
